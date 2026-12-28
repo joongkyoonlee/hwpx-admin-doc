@@ -1,0 +1,33 @@
+{
+  "name": "hwpx-admin-doc",
+  "displayName": "HWPX Admin Doc",
+  "version": "1.0.0",
+  "description": "행정안전부 「AI 시대 행정문서 작성 가이드라인」 서식으로 한국어 행정문서를 작성해 한글(HWPX) 파일로 산출하는 스킬",
+  "author": {
+    "name": "Joongkyoon Lee",
+    "url": "https://github.com/joongkyoonlee"
+  },
+  "homepage": "https://github.com/joongkyoonlee/hwpx-admin-doc",
+  "repository": "https://github.com/joongkyoonlee/hwpx-admin-doc",
+  "license": "MIT",
+  "keywords": [
+    "hwpx",
+    "hwp",
+    "한글",
+    "행정문서",
+    "공문서",
+    "보고서",
+    "계획(안)",
+    "행안부",
+    "가이드라인",
+    "AI 친화적 문서",
+    "서술식",
+    "문서 작성"
+  ],
+  "skills": [
+    "."
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/joongkyoonlee/hwpx-admin-doc#readme",
+  "supportUrl": "https://github.com/joongkyoonlee/hwpx-admin-doc/issues"
+}
