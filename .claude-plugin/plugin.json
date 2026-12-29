@@ -27,7 +27,7 @@
   "skills": [
     "."
   ],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/joongkyoonlee/hwpx-admin-doc#readme",
   "supportUrl": "https://github.com/joongkyoonlee/hwpx-admin-doc/issues"
 }
