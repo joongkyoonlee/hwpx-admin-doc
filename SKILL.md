@@ -56,8 +56,8 @@ HWPX는 ZIP 아카이브이므로 `Contents/section0.xml`의 `<hp:t>` 텍스트�
 python3 scripts/build_hwpx.py 원고.md 결과.hwpx
 ```
 
-`assets/template.hwpx`(부처 표준 예시문서에서 추출한 서식)를 자동으로 사용한다.
-다른 템플릿을 쓰려면 `--template 경로.hwpx`를 붙인다.
+`assets/template.json`(부처 표준 예시문서에서 추출한 서식, HWPX 내부 XML을 텍스트로 보관)을
+자동으로 사용한다. 다른 템플릿을 쓰려면 `--template 경로.hwpx`(또는 `.json`)를 붙인다.
 
 ### 5. 검증 후 전달
 
@@ -141,14 +141,16 @@ hwpx-admin-doc/
 │  └─ checklist.md             제출 전 자동 검수 체크리스트
 ├─ scripts/
 │  ├─ build_hwpx.py            원고(.md) → HWPX 변환기
-│  └─ make_template.py         표준 예시문서 → template.hwpx 재생성
+│  ├─ hwpx_package.py          HWPX ↔ 텍스트(JSON) 보관 형식 변환
+│  └─ make_template.py         표준 예시문서 → template.json 재생성
 ├─ assets/
-│  ├─ template.hwpx            함초롬바탕 표준 서식 템플릿
-│  ├─ reference-example-1.hwpx 행안부 가이드라인 적용 예시(보고서형)
-│  └─ reference-example-3.hwpx 행안부 교육 계획(안) 예시(표 포함)
+│  ├─ template.json            함초롬바탕 표준 서식 템플릿(HWPX 내부 XML)
+│  ├─ reference-example-1.json 행안부 가이드라인 적용 예시(보고서형)
+│  └─ reference-example-3.json 행안부 교육 계획(안) 예시(표 포함)
 └─ samples/
    └─ sample.md                입력 원고 예시
 ```
 
-`assets/reference-example-*.hwpx`는 행정안전부가 배포한 실제 표준 예시문서다.
-서식 판단이 필요하면 이 파일의 `Contents/header.xml`·`section0.xml`을 직접 확인한다.
+`assets/reference-example-*.json`은 행정안전부가 배포한 실제 표준 예시문서의 내부 XML을
+텍스트로 옮긴 것이다. 서식 판단이 필요하면 이 파일의 `entries` 중
+`Contents/header.xml`·`Contents/section0.xml` 항목을 직접 확인한다.

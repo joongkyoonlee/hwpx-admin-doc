@@ -87,13 +87,8 @@ git 없이 쓰려면 GitHub 페이지에서 내려받는다.
 | Claude Code (프로젝트) | `<프로젝트>/.claude/skills/hwpx-admin-doc` |
 | Windows | `C:\Users\<사용자명>\.claude\skills\hwpx-admin-doc` |
 
-명령줄로 받으려면:
-
-```bash
-curl -L https://github.com/joongkyoonlee/hwpx-admin-doc/archive/refs/heads/main.zip -o hwpx-admin-doc.zip
-unzip hwpx-admin-doc.zip
-mv hwpx-admin-doc-main ~/.claude/skills/hwpx-admin-doc
-```
+GitHub에서 저장소 ZIP을 받는 자세한 방법은
+[GitHub 공식 안내](https://docs.github.com/ko/repositories/working-with-files/using-files/downloading-source-code-archives)를 참고한다.
 
 ### 설치 확인
 
@@ -130,10 +125,19 @@ Claude Code라면 새 세션에서 `/skills`로 목록에 뜨는지 확인한다
 python3 scripts/build_hwpx.py samples/sample.md 결과.hwpx
 ```
 
-다른 서식 템플릿을 쓰려면:
+다른 서식 템플릿을 쓰려면 `--template`에 `.json`(이 저장소 형식) 또는 `.hwpx` 파일을 준다:
 
 ```bash
 python3 scripts/build_hwpx.py 원고.md 결과.hwpx --template 내템플릿.hwpx
+```
+
+기본 템플릿 `assets/template.json`은 HWPX 내부 XML을 그대로 담은 텍스트 파일이다.
+저장소에는 ZIP 형식의 `.hwpx` 바이너리를 두지 않고, 변환기가 실행할 때 이 텍스트를
+HWPX로 묶는다. 그래서 템플릿과 예시문서의 서식 정보를 모두 텍스트로 열어 검토할 수 있다.
+필요하면 다음 명령으로 템플릿을 한글 파일로 꺼내 직접 열어 볼 수 있다.
+
+```bash
+python3 scripts/hwpx_package.py pack assets/template.json 템플릿.hwpx
 ```
 
 ---
@@ -254,17 +258,24 @@ hwpx-admin-doc/
 │  └─ checklist.md              제출 전 검수 체크리스트
 ├─ scripts/
 │  ├─ build_hwpx.py             원고(.md) → HWPX 변환기
-│  └─ make_template.py          표준 예시문서 → template.hwpx 재생성
+│  ├─ hwpx_package.py           HWPX ↔ 텍스트(JSON) 보관 형식 변환
+│  └─ make_template.py          표준 예시문서 → template.json 재생성
 ├─ assets/
-│  ├─ template.hwpx             함초롬바탕 표준 서식 템플릿
-│  ├─ reference-example-1.hwpx  행안부 가이드라인 적용 예시 (보고서형)
-│  └─ reference-example-3.hwpx  행안부 교육 계획(안) 예시 (표 포함)
+│  ├─ template.json             함초롬바탕 표준 서식 템플릿 (HWPX 내부 XML)
+│  ├─ reference-example-1.json  행안부 가이드라인 적용 예시 (보고서형)
+│  ├─ reference-example-3.json  행안부 교육 계획(안) 예시 (표 포함)
+│  ├─ icon.png, logo.png        플러그인 아이콘
 └─ samples/
    └─ sample.md                 입력 원고 예시
 ```
 
-`assets/reference-example-*.hwpx`는 행정안전부가 배포한 실제 표준 예시문서다. 서식 판단이
-필요하면 이 파일의 `Contents/header.xml`·`section0.xml`을 직접 열어 확인할 수 있다.
+`assets/reference-example-*.json`은 행정안전부가 배포한 실제 표준 예시문서의 내부 XML을
+텍스트로 옮긴 것이다. 서식 판단이 필요하면 이 파일에서 `Contents/header.xml`·`section0.xml`
+항목을 바로 읽어 확인할 수 있다. 한글에서 열어 보려면
+`python3 scripts/hwpx_package.py pack assets/reference-example-1.json 예시1.hwpx`로 되살린다.
+
+이 스킬은 외부 네트워크에 접속하지 않으며, 원고(.md)를 읽고 결과 `.hwpx`를 쓰는 것 외에
+다른 파일을 바꾸지 않는다.
 
 ---
 
