@@ -1,12 +1,12 @@
-# template.hwpx 내부 스타일 ID 지도
+# 템플릿(template.json) 내부 스타일 ID 지도
 
-`assets/template.hwpx`는 행정안전부 표준 예시문서(예시1, 정보공개제도과)에서 본문만 비우고
+`assets/template.json`은 HWPX 내부 XML을 텍스트로 담은 템플릿으로, 행정안전부 표준 예시문서(예시1, 정보공개제도과)에서 본문만 비우고
 표 서식을 보강해 만든 템플릿이다. `scripts/build_hwpx.py`의 `STYLE` 표는 아래 ID를 참조한다.
 
 템플릿을 다시 만들려면:
 
 ```bash
-python3 scripts/make_template.py assets/reference-example-1.hwpx assets/template.hwpx
+python3 scripts/make_template.py assets/reference-example-1.json assets/template.json
 ```
 
 ---
@@ -66,7 +66,7 @@ header=2834  footer=2834           머리말·꼬리말 10mm
 
 ## 스타일을 추가하고 싶을 때
 
-1. `assets/reference-example-*.hwpx`의 압축을 풀어 `Contents/header.xml`에서 원하는 스타일 정의를 찾는다.
+1. `assets/reference-example-*.json`의 `Contents/header.xml` 항목에서 원하는 스타일 정의를 찾는다.
 2. `scripts/make_template.py`의 방식대로 새 ID로 복제해 넣고 `itemCnt`를 함께 올린다. **`itemCnt`를 올리지 않으면 한글이 파일을 열지 못한다.**
 3. `build_hwpx.py`의 `STYLE` 표에 새 항목을 등록한다.
 4. 생성물의 XML이 well-formed인지, 본문이 참조하는 모든 ID가 header에 존재하는지 확인한다.
