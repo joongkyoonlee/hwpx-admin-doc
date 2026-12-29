@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """OpenAI(ChatGPT·Codex) 플러그인 디렉터리 제출용 ZIP 빌더.
 
 저장소(플러그인 루트)에서 아래 구조의 Agent Plugins ZIP을 만든다.
@@ -11,7 +10,7 @@
     skills/hwpx-admin-doc/references/
     skills/hwpx-admin-doc/scripts/
     skills/hwpx-admin-doc/samples/
-    skills/hwpx-admin-doc/assets/*.hwpx  ← 스킬 자산(template.hwpx 등)
+    skills/hwpx-admin-doc/assets/*.json  ← 스킬 자산(template.json 등, HWPX 내부 XML)
 
 skills.sh 설치(저장소 루트의 SKILL.md)와 Claude 플러그인(.claude-plugin/plugin.json)은
 저장소 배치를 그대로 쓰므로 이 스크립트는 저장소 파일을 변경하지 않는다.
@@ -68,10 +67,10 @@ def main():
                 full = os.path.join(dirpath, fn)
                 rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
                 entries.append((full, f"skills/{SKILL_NAME}/{rel}"))
-    # 스킬 자산(.hwpx)만 스킬 폴더로; 아이콘 PNG는 플러그인 루트에만 둔다
+    # 스킬 자산(.json)만 스킬 폴더로; 아이콘 PNG는 플러그인 루트에만 둔다
     assets_dir = os.path.join(ROOT, "assets")
     for fn in sorted(os.listdir(assets_dir)):
-        if fn.endswith(".hwpx"):
+        if fn.endswith(".json"):
             entries.append((os.path.join(assets_dir, fn),
                             f"skills/{SKILL_NAME}/assets/{fn}"))
 
