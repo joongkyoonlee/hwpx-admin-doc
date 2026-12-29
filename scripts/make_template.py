@@ -1,9 +1,11 @@
-#!/usr/bin/env python3
 """
-make_template.py — 행정안전부 표준 예시문서(예시1)에서 template.hwpx 를 재생성한다.
+make_template.py — 행정안전부 표준 예시문서(예시1)에서 템플릿을 재생성한다.
 
 사용법:
-    python3 make_template.py <예시1.hwpx> <template.hwpx>
+    python3 make_template.py assets/reference-example-1.json assets/template.json
+
+입력은 .json(텍스트로 보관한 HWPX) 또는 .hwpx, 출력은 확장자에 따라
+.json(텍스트 보관용) 또는 .hwpx(한글 파일)로 저장한다.
 
 원본 예시문서의 용지·글꼴·문단 스타일을 그대로 보존하면서 다음을 추가한다.
     borderFill 6  : 표 일반 셀 (실선 0.12mm)
@@ -13,7 +15,10 @@ make_template.py — 행정안전부 표준 예시문서(예시1)에서 template
     paraPr    45  : 가운데 정렬, 들여쓰기 0, 줄간격 130% (표 셀·캡션)
 본문(section0.xml)은 secPr만 남기고 비운다.
 """
-import os, re, sys, shutil, zipfile, tempfile
+import os, re, sys, shutil, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hwpx_package  # noqa: E402
 
 BORDERFILLS = (
     '<hh:borderFill id="6" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
@@ -59,8 +64,9 @@ def main():
         sys.exit(1)
     src, out = sys.argv[1], sys.argv[2]
     tmp = tempfile.mkdtemp()
-    with zipfile.ZipFile(src) as z:
-        z.extractall(tmp)
+    order = [name for name, _, _ in hwpx_package.load_entries(src)]
+    stored = {name for name, _, s in hwpx_package.load_entries(src) if s}
+    hwpx_package.extract(src, tmp)
 
     hp = os.path.join(tmp, 'Contents', 'header.xml')
     x = open(hp, encoding='utf-8').read()
@@ -91,17 +97,14 @@ def main():
     if os.path.exists(prv):
         open(prv, 'w', encoding='utf-8').write('')
 
-    if os.path.exists(out):
-        os.remove(out)
-    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.write(os.path.join(tmp, 'mimetype'), 'mimetype', compress_type=zipfile.ZIP_STORED)
-        for root, _, files in os.walk(tmp):
-            for f in files:
-                full = os.path.join(root, f)
-                rel = os.path.relpath(full, tmp).replace(os.sep, '/')
-                if rel == 'mimetype':
-                    continue
-                z.write(full, rel)
+    if out.lower().endswith('.json'):
+        entries = []
+        for name in order:
+            with open(os.path.join(tmp, *name.split('/')), 'rb') as f:
+                entries.append((name, f.read(), name in stored))
+        hwpx_package.write_json(entries, out, source='make_template.py ← ' + os.path.basename(src))
+    else:
+        hwpx_package.write_hwpx_from_folder(tmp, out)
     shutil.rmtree(tmp)
     print('템플릿 생성 완료:', out)
 

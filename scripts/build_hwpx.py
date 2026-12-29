@@ -1,9 +1,11 @@
-#!/usr/bin/env python3
 """
 build_hwpx.py — 「AI 시대 행정문서 작성 가이드라인」 서식의 HWPX(한글) 문서 생성기
 
 사용법:
-    python3 build_hwpx.py <입력.md> <출력.hwpx> [--template <template.hwpx>] [--no-auto-summary-heading]
+    python3 build_hwpx.py <입력.md> <출력.hwpx> [--template <template.json|.hwpx>] [--no-auto-summary-heading]
+
+템플릿 기본값은 assets/template.json 이다. 이 파일은 HWPX 내부 XML을 텍스트로 담고
+있으며(scripts/hwpx_package.py 참고), 기존 .hwpx 파일도 --template 으로 그대로 쓸 수 있다.
 
 입력 원고(.md)의 줄 단위 마크업
 ────────────────────────────────────────────────────────────────────────
@@ -32,7 +34,10 @@ build_hwpx.py — 「AI 시대 행정문서 작성 가이드라인」 서식의 
   · 글꼴·용지·줄간격은 행정안전부 표준 예시문서에서 추출한 템플릿을 따른다.
   · 표는 셀 병합·중첩·대각선 없이 단순 격자표로만 생성된다.
 """
-import sys, os, re, html, zipfile, shutil, tempfile
+import sys, os, re, html, shutil, tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hwpx_package  # noqa: E402
 
 # ── 템플릿(행정안전부 표준 예시문서 기반)에서 검증된 스타일 ID ───────────────
 #    (paraPrIDRef, charPrIDRef)
@@ -200,19 +205,18 @@ def main():
     src, out = sys.argv[1], sys.argv[2]
     auto_sumhead = "--no-auto-summary-heading" not in sys.argv
     here = os.path.dirname(os.path.abspath(__file__))
-    tpl = os.path.join(here, "..", "assets", "template.hwpx")
+    tpl = os.path.join(here, "..", "assets", "template.json")
     if "--template" in sys.argv:
         tpl = sys.argv[sys.argv.index("--template") + 1]
     elif not os.path.exists(tpl):
-        tpl = os.path.join(here, "template.hwpx")
+        tpl = os.path.join(here, "template.json")
     if not os.path.exists(tpl):
         sys.exit(f"템플릿을 찾을 수 없음: {tpl}")
 
     lines = open(src, encoding="utf-8").read().splitlines()
 
     tmp = tempfile.mkdtemp()
-    with zipfile.ZipFile(tpl) as z:
-        z.extractall(tmp)
+    hwpx_package.extract(tpl, tmp)
     sec_path = os.path.join(tmp, "Contents", "section0.xml")
     xml = open(sec_path, encoding="utf-8").read()
     head = xml[:xml.index("<hp:p ")]
@@ -267,18 +271,7 @@ def main():
         plain = [t for k, t in (classify(l) for l in lines) if k and k != "row"]
         open(prv, "w", encoding="utf-8").write("\n".join(plain)[:2000])
 
-    if os.path.exists(out):
-        os.remove(out)
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(os.path.join(tmp, "mimetype"), "mimetype",
-                compress_type=zipfile.ZIP_STORED)
-        for root, _, files in os.walk(tmp):
-            for f in files:
-                full = os.path.join(root, f)
-                rel = os.path.relpath(full, tmp).replace(os.sep, "/")
-                if rel == "mimetype":
-                    continue
-                z.write(full, rel)
+    hwpx_package.write_hwpx_from_folder(tmp, out)
     shutil.rmtree(tmp)
     print(f"생성 완료: {out} (문단·표 {len(body)}개)")
 
